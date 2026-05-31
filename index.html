@@ -1,0 +1,621 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--sidebar-w:220px}
+body{font-family:var(--font-sans);font-size:14px;color:var(--color-text-primary);background:var(--color-background-tertiary)}
+.app{display:flex;height:100vh;min-height:600px}
+.sidebar{width:var(--sidebar-w);background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-logo{padding:20px 16px 12px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.logo-name{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.logo-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.loc-select{padding:10px 12px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.loc-select select{width:100%;font-size:12px;padding:6px 8px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);color:var(--color-text-primary)}
+.nav{flex:1;padding:8px 0;overflow-y:auto}
+.nav-section{font-size:10px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.06em;padding:8px 16px 4px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 16px;cursor:pointer;border-radius:0;font-size:13px;color:var(--color-text-secondary);transition:background .15s}
+.nav-item:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.nav-item.active{background:var(--color-background-info);color:var(--color-text-info);font-weight:500}
+.nav-item i{font-size:16px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);flex-shrink:0}
+.topbar-title{font-size:16px;font-weight:500}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.btn{padding:6px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px;transition:background .15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn-primary{background:var(--color-background-info);color:var(--color-text-info);border-color:transparent}
+.btn-primary:hover{opacity:.88}
+.btn-danger{background:var(--color-background-danger);color:var(--color-text-danger);border-color:transparent}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+.page{display:none}
+.page.active{display:block}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 16px}
+.stat-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.stat-val{font-size:22px;font-weight:500}
+.stat-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:3px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px 20px;margin-bottom:16px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:14px;font-weight:500}
+.search-bar{padding:7px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary);width:220px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary)}
+td{padding:10px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--color-background-secondary)}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-ok{background:#EAF3DE;color:#27500A}
+.badge-low{background:#FAEEDA;color:#633806}
+.badge-out{background:#FCEBEB;color:#791F1F}
+.badge-present{background:#EAF3DE;color:#27500A}
+.badge-absent{background:#FCEBEB;color:#791F1F}
+.badge-late{background:#FAEEDA;color:#633806}
+.badge-off{background:#F1EFE8;color:#444441}
+.modal-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-secondary);padding:24px;width:420px;max-width:92%}
+.modal-title{font-size:15px;font-weight:500;margin-bottom:16px}
+.form-group{margin-bottom:12px}
+.form-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;display:block}
+.form-input{width:100%;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.progress-bar{height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;margin-top:4px}
+.progress-fill{height:100%;border-radius:3px;transition:width .3s}
+.att-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.att-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;cursor:pointer;border:0.5px solid var(--color-border-tertiary);transition:border-color .15s}
+.att-card:hover{border-color:var(--color-border-secondary)}
+.att-card.att-present{border-left:3px solid #639922}
+.att-card.att-absent{border-left:3px solid #E24B4A}
+.att-card.att-late{border-left:3px solid #EF9F27}
+.att-card.att-off{border-left:3px solid #888780}
+.att-name{font-size:13px;font-weight:500;margin-bottom:2px}
+.att-role{font-size:11px;color:var(--color-text-tertiary)}
+.att-status-row{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.att-btn{font-size:10px;padding:3px 7px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;transition:background .15s}
+.att-btn:hover{background:var(--color-background-info);color:var(--color-text-info)}
+.att-btn.selected-present{background:#EAF3DE;color:#27500A;border-color:#639922}
+.att-btn.selected-absent{background:#FCEBEB;color:#791F1F;border-color:#E24B4A}
+.att-btn.selected-late{background:#FAEEDA;color:#633806;border-color:#EF9F27}
+.att-btn.selected-off{background:#F1EFE8;color:#444441;border-color:#888780}
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:16px}
+.tab{padding:8px 16px;font-size:13px;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-0.5px}
+.tab.active{color:var(--color-text-info);border-bottom-color:var(--color-text-info);font-weight:500}
+.inline-edit{border:none;background:transparent;font-size:13px;color:var(--color-text-primary);width:80px;padding:0}
+.action-row{display:flex;gap:6px}
+.icon-btn{background:none;border:none;cursor:pointer;color:var(--color-text-secondary);padding:4px;border-radius:4px;font-size:15px;display:inline-flex;align-items:center}
+.icon-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.icon-btn.del:hover{color:var(--color-text-danger)}
+.summary-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.summary-pill{padding:5px 12px;border-radius:20px;font-size:12px;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+</style>
+
+<h2 class="sr-only">Restaurant inventory and attendance management application for five locations</h2>
+<div class="app" id="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-name"><i class="ti ti-chef-hat" style="margin-right:6px"></i>RestroOps</div>
+      <div class="logo-sub">Management Suite</div>
+    </div>
+    <div class="loc-select">
+      <select id="locationSelect" onchange="setLocation(this.value)">
+        <option value="0">Downtown</option>
+        <option value="1">Westside</option>
+        <option value="2">Airport</option>
+        <option value="3">Harbor View</option>
+        <option value="4">Uptown</option>
+      </select>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Overview</div>
+      <div class="nav-item active" onclick="showPage('dashboard')"><i class="ti ti-layout-dashboard"></i>Dashboard</div>
+      <div class="nav-section">Inventory</div>
+      <div class="nav-item" onclick="showPage('inventory')"><i class="ti ti-package"></i>All Items</div>
+      <div class="nav-item" onclick="showPage('lowstock')"><i class="ti ti-alert-triangle"></i>Low Stock</div>
+      <div class="nav-item" onclick="showPage('categories')"><i class="ti ti-tags"></i>Categories</div>
+      <div class="nav-section">Workforce</div>
+      <div class="nav-item" onclick="showPage('attendance')"><i class="ti ti-user-check"></i>Attendance</div>
+      <div class="nav-item" onclick="showPage('employees')"><i class="ti ti-users"></i>Employees</div>
+    </nav>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="pageTitle">Dashboard</div>
+      <div class="topbar-actions">
+        <span style="font-size:12px;color:var(--color-text-secondary)" id="dateDisplay"></span>
+        <button class="btn btn-primary" id="topActionBtn" onclick="topAction()" style="display:none"><i class="ti ti-plus"></i><span id="topActionLabel">Add Item</span></button>
+      </div>
+    </div>
+    <div class="content" id="mainContent">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid" id="dashStats"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Low Stock Alerts</span><span class="badge badge-low" id="lowStockCount"></span></div>
+            <table><thead><tr><th>Item</th><th>Stock</th><th>Min</th></tr></thead><tbody id="lowStockTable"></tbody></table>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Today's Attendance</span></div>
+            <div id="dashAttSummary"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVENTORY -->
+      <div class="page" id="page-inventory">
+        <div class="card">
+          <div class="card-header">
+            <input class="search-bar" type="text" placeholder="Search inventory..." oninput="filterInventory(this.value)" id="invSearch">
+            <div style="display:flex;gap:8px;align-items:center">
+              <select class="form-input" style="width:130px;padding:6px 8px;font-size:12px" onchange="filterCategory(this.value)" id="catFilter">
+                <option value="">All categories</option>
+              </select>
+            </div>
+          </div>
+          <table><thead><tr><th>Item Name</th><th>Category</th><th>Stock</th><th>Unit</th><th>Price/Unit</th><th>Min. Stock</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="inventoryTable"></tbody></table>
+        </div>
+      </div>
+
+      <!-- LOW STOCK -->
+      <div class="page" id="page-lowstock">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Items needing restock</span></div>
+          <table><thead><tr><th>Item</th><th>Category</th><th>Current</th><th>Minimum</th><th>Price</th><th>Restock Qty</th><th>Actions</th></tr></thead>
+          <tbody id="lowStockFullTable"></tbody></table>
+        </div>
+      </div>
+
+      <!-- CATEGORIES -->
+      <div class="page" id="page-categories">
+        <div class="stats-grid" id="catStats"></div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Category breakdown</span></div>
+          <table><thead><tr><th>Category</th><th>Items</th><th>Total Value</th><th>Low Stock</th></tr></thead>
+          <tbody id="catTable"></tbody></table>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE -->
+      <div class="page" id="page-attendance">
+        <div class="summary-bar" id="attSummaryBar"></div>
+        <div class="tabs">
+          <div class="tab active" onclick="switchAttTab('today',this)">Today</div>
+          <div class="tab" onclick="switchAttTab('week',this)">This Week</div>
+        </div>
+        <div id="attTodayView">
+          <div class="att-grid" id="attGrid"></div>
+        </div>
+        <div id="attWeekView" style="display:none">
+          <div class="card">
+            <table><thead id="weekHead"></thead><tbody id="weekBody"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPLOYEES -->
+      <div class="page" id="page-employees">
+        <div class="card">
+          <div class="card-header">
+            <input class="search-bar" type="text" placeholder="Search employees..." oninput="filterEmployees(this.value)">
+          </div>
+          <table><thead><tr><th>Name</th><th>Role</th><th>Location</th><th>Start Date</th><th>Attendance %</th><th>Actions</th></tr></thead>
+          <tbody id="employeesTable"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL CONTAINER -->
+    <div id="modalContainer" style="position:absolute;inset:0;pointer-events:none;"></div>
+  </div>
+</div>
+
+<script>
+const LOCATIONS = ["Downtown","Westside","Airport","Harbor View","Uptown"];
+const CATEGORIES = ["Produce","Dairy","Meat","Beverages","Dry Goods","Condiments","Seafood","Bakery"];
+const ROLES = ["Chef","Sous Chef","Line Cook","Server","Bartender","Host","Dishwasher","Manager"];
+const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+let currentLocation = 0;
+let currentPage = "dashboard";
+
+// Seed data per location
+function makeInventory(locIdx) {
+  const base = [
+    {name:"Tomatoes",cat:"Produce",qty:45,unit:"kg",price:2.5,min:20},
+    {name:"Lettuce",cat:"Produce",qty:12,unit:"heads",price:1.2,min:15},
+    {name:"Onions",cat:"Produce",qty:30,unit:"kg",price:0.8,min:10},
+    {name:"Garlic",cat:"Produce",qty:8,unit:"kg",price:3.5,min:5},
+    {name:"Mozzarella",cat:"Dairy",qty:18,unit:"kg",price:9.0,min:10},
+    {name:"Heavy Cream",cat:"Dairy",qty:6,unit:"L",price:4.5,min:8},
+    {name:"Butter",cat:"Dairy",qty:22,unit:"kg",price:7.0,min:5},
+    {name:"Chicken Breast",cat:"Meat",qty:35,unit:"kg",price:8.5,min:20},
+    {name:"Ground Beef",cat:"Meat",qty:9,unit:"kg",price:11.0,min:15},
+    {name:"Pork Ribs",cat:"Meat",qty:28,unit:"kg",price:7.5,min:10},
+    {name:"Coca-Cola",cat:"Beverages",qty:120,unit:"cans",price:0.4,min:60},
+    {name:"Orange Juice",cat:"Beverages",qty:24,unit:"L",price:2.2,min:10},
+    {name:"Flour",cat:"Dry Goods",qty:80,unit:"kg",price:0.9,min:30},
+    {name:"Rice",cat:"Dry Goods",qty:55,unit:"kg",price:1.1,min:25},
+    {name:"Olive Oil",cat:"Condiments",qty:14,unit:"L",price:8.0,min:5},
+    {name:"Soy Sauce",cat:"Condiments",qty:3,unit:"L",price:3.5,min:4},
+    {name:"Salmon",cat:"Seafood",qty:22,unit:"kg",price:18.0,min:10},
+    {name:"Shrimp",cat:"Seafood",qty:7,unit:"kg",price:14.0,min:8},
+    {name:"Bread Rolls",cat:"Bakery",qty:60,unit:"pcs",price:0.3,min:40},
+    {name:"Croissants",cat:"Bakery",qty:18,unit:"pcs",price:0.8,min:20},
+  ];
+  return base.map((item,i) => ({
+    ...item,
+    id: `${locIdx}-${i}`,
+    qty: Math.max(0, item.qty + Math.floor((locIdx*7+i*3)%15 - 5))
+  }));
+}
+
+function makeEmployees(locIdx) {
+  const names = [["Marcus Webb","Server"],["Sofia Reyes","Chef"],["Jake Kim","Bartender"],["Priya Patel","Manager"],["Tom Chen","Line Cook"],["Aisha Brown","Server"],["Luca Moretti","Sous Chef"],["Emma Davis","Host"],["Ryan Park","Dishwasher"],["Nadia Ali","Server"]];
+  return names.map(([name,role],i) => ({
+    id: `emp-${locIdx}-${i}`,
+    name, role, location: LOCATIONS[locIdx],
+    startDate: `202${2+Math.floor(i/4)}-0${1+(i%9)}-${10+i}`,
+    attPct: 75 + Math.floor((locIdx*11+i*7)%25)
+  }));
+}
+
+function makeAttendance(locIdx) {
+  const emps = makeEmployees(locIdx);
+  const statuses = ["present","present","present","late","absent","off"];
+  const today = {};
+  const week = {};
+  emps.forEach((e,i) => {
+    today[e.id] = statuses[(locIdx*3+i*2)%statuses.length];
+    week[e.id] = DAYS.map((_,d) => statuses[(locIdx*2+i+d)%statuses.length]);
+  });
+  return {today, week, employees: emps};
+}
+
+// State
+const state = {
+  inventory: LOCATIONS.map((_,i) => makeInventory(i)),
+  attendance: LOCATIONS.map((_,i) => makeAttendance(i)),
+  employees: LOCATIONS.map((_,i) => makeEmployees(i)),
+};
+
+function getInv() { return state.inventory[currentLocation]; }
+function getAtt() { return state.attendance[currentLocation]; }
+function getEmps() { return state.employees[currentLocation]; }
+
+// Nav
+function showPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  event && event.currentTarget && event.currentTarget.classList.add('active');
+  const titles = {dashboard:'Dashboard',inventory:'Inventory',lowstock:'Low Stock',categories:'Categories',attendance:'Attendance',employees:'Employees'};
+  document.getElementById('pageTitle').textContent = titles[page];
+  const btn = document.getElementById('topActionBtn');
+  const lbl = document.getElementById('topActionLabel');
+  if(page==='inventory'){btn.style.display='';lbl.textContent='Add Item'}
+  else if(page==='employees'){btn.style.display='';lbl.textContent='Add Employee'}
+  else if(page==='attendance'){btn.style.display='';lbl.textContent='Mark All Present'}
+  else btn.style.display='none';
+  renderPage(page);
+}
+
+function topAction() {
+  if(currentPage==='inventory') showAddItemModal();
+  else if(currentPage==='employees') showAddEmployeeModal();
+  else if(currentPage==='attendance') markAllPresent();
+}
+
+function setLocation(val) {
+  currentLocation = parseInt(val);
+  renderPage(currentPage);
+}
+
+function renderPage(page) {
+  if(page==='dashboard') renderDashboard();
+  else if(page==='inventory') renderInventory();
+  else if(page==='lowstock') renderLowStock();
+  else if(page==='categories') renderCategories();
+  else if(page==='attendance') renderAttendance();
+  else if(page==='employees') renderEmployees();
+}
+
+// ---- DASHBOARD ----
+function renderDashboard() {
+  const inv = getInv();
+  const att = getAtt();
+  const totalVal = inv.reduce((s,i)=>s+i.qty*i.price,0);
+  const lowCount = inv.filter(i=>i.qty<=i.min).length;
+  const outCount = inv.filter(i=>i.qty===0).length;
+  const presentCount = Object.values(att.today).filter(s=>s==='present').length;
+  const totalEmps = att.employees.length;
+  const statsEl = document.getElementById('dashStats');
+  statsEl.innerHTML = `
+    <div class="stat-card"><div class="stat-label">Inventory Value</div><div class="stat-val">$${totalVal.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',')}</div><div class="stat-sub">${inv.length} items tracked</div></div>
+    <div class="stat-card"><div class="stat-label">Low Stock Items</div><div class="stat-val" style="color:var(--color-text-warning)">${lowCount}</div><div class="stat-sub">Need restocking</div></div>
+    <div class="stat-card"><div class="stat-label">Out of Stock</div><div class="stat-val" style="color:var(--color-text-danger)">${outCount}</div><div class="stat-sub">Immediate action</div></div>
+    <div class="stat-card"><div class="stat-label">Staff Present</div><div class="stat-val" style="color:var(--color-text-success)">${presentCount}/${totalEmps}</div><div class="stat-sub">Today at ${LOCATIONS[currentLocation]}</div></div>
+  `;
+  const low = inv.filter(i=>i.qty<=i.min).slice(0,5);
+  const tbl = document.getElementById('lowStockTable');
+  tbl.innerHTML = low.map(i=>`<tr><td>${i.name}</td><td><span class="badge ${i.qty===0?'badge-out':i.qty<i.min*0.5?'badge-low':'badge-low'}">${i.qty} ${i.unit}</span></td><td>${i.min}</td></tr>`).join('');
+  document.getElementById('lowStockCount').textContent = lowCount;
+  const counts = {present:0,late:0,absent:0,off:0};
+  Object.values(att.today).forEach(s=>counts[s]++);
+  const colors = {present:'#639922',late:'#EF9F27',absent:'#E24B4A',off:'#888780'};
+  document.getElementById('dashAttSummary').innerHTML = Object.entries(counts).map(([s,c])=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+      <span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:${colors[s]};display:inline-block"></span>${s.charAt(0).toUpperCase()+s.slice(1)}</span>
+      <strong>${c}</strong>
+    </div>`).join('');
+}
+
+// ---- INVENTORY ----
+let invFilter = '';
+let catFilterVal = '';
+
+function renderInventory() {
+  const inv = getInv();
+  const cats = [...new Set(inv.map(i=>i.cat))];
+  const cf = document.getElementById('catFilter');
+  cf.innerHTML = '<option value="">All categories</option>' + cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  cf.value = catFilterVal;
+  const filtered = inv.filter(i=>{
+    const ms = invFilter.toLowerCase();
+    return (i.name.toLowerCase().includes(ms)||i.cat.toLowerCase().includes(ms)) && (!catFilterVal||i.cat===catFilterVal);
+  });
+  document.getElementById('inventoryTable').innerHTML = filtered.map(item=>{
+    const status = item.qty===0?'badge-out':item.qty<=item.min?'badge-low':'badge-ok';
+    const statusTxt = item.qty===0?'Out of stock':item.qty<=item.min?'Low stock':'In stock';
+    return `<tr>
+      <td><strong>${item.name}</strong></td>
+      <td>${item.cat}</td>
+      <td><input class="inline-edit" type="number" min="0" value="${item.qty}" onchange="updateQty('${item.id}',this.value)" style="width:60px"></td>
+      <td>${item.unit}</td>
+      <td>$<input class="inline-edit" type="number" min="0" step="0.01" value="${item.price.toFixed(2)}" onchange="updatePrice('${item.id}',this.value)" style="width:60px"></td>
+      <td>${item.min}</td>
+      <td><span class="badge ${status}">${statusTxt}</span></td>
+      <td><div class="action-row">
+        <button class="icon-btn del" onclick="deleteItem('${item.id}')" title="Delete"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterInventory(val) { invFilter = val; renderInventory(); }
+function filterCategory(val) { catFilterVal = val; renderInventory(); }
+
+function updateQty(id,val) {
+  const inv = getInv();
+  const item = inv.find(i=>i.id===id);
+  if(item) { item.qty = Math.max(0,parseFloat(val)||0); renderInventory(); }
+}
+function updatePrice(id,val) {
+  const inv = getInv();
+  const item = inv.find(i=>i.id===id);
+  if(item) { item.price = Math.max(0,parseFloat(val)||0); }
+}
+function deleteItem(id) {
+  state.inventory[currentLocation] = state.inventory[currentLocation].filter(i=>i.id!==id);
+  renderInventory();
+}
+
+// ---- LOW STOCK ----
+function renderLowStock() {
+  const inv = getInv().filter(i=>i.qty<=i.min);
+  document.getElementById('lowStockFullTable').innerHTML = inv.map(item=>`
+    <tr>
+      <td><strong>${item.name}</strong></td>
+      <td>${item.cat}</td>
+      <td><span class="badge ${item.qty===0?'badge-out':'badge-low'}">${item.qty} ${item.unit}</span></td>
+      <td>${item.min} ${item.unit}</td>
+      <td>$${item.price.toFixed(2)}</td>
+      <td>${item.min - item.qty} ${item.unit}</td>
+      <td><button class="btn" onclick="restock('${item.id}')"><i class="ti ti-package"></i> Restock</button></td>
+    </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--color-text-tertiary);padding:24px">All items are sufficiently stocked</td></tr>';
+}
+
+function restock(id) {
+  const item = getInv().find(i=>i.id===id);
+  if(item) { item.qty = item.min * 3; renderLowStock(); if(currentPage==='dashboard') renderDashboard(); }
+}
+
+// ---- CATEGORIES ----
+function renderCategories() {
+  const inv = getInv();
+  const catMap = {};
+  inv.forEach(i=>{
+    if(!catMap[i.cat]) catMap[i.cat]={count:0,value:0,low:0};
+    catMap[i.cat].count++;
+    catMap[i.cat].value += i.qty*i.price;
+    if(i.qty<=i.min) catMap[i.cat].low++;
+  });
+  document.getElementById('catStats').innerHTML = Object.entries(catMap).slice(0,4).map(([c,d])=>`
+    <div class="stat-card"><div class="stat-label">${c}</div><div class="stat-val">$${d.value.toFixed(0)}</div><div class="stat-sub">${d.count} items</div></div>`).join('');
+  document.getElementById('catTable').innerHTML = Object.entries(catMap).map(([c,d])=>`
+    <tr><td><strong>${c}</strong></td><td>${d.count}</td><td>$${d.value.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+    <td>${d.low>0?`<span class="badge badge-low">${d.low} low</span>`:'<span class="badge badge-ok">Good</span>'}</td></tr>`).join('');
+}
+
+// ---- ATTENDANCE ----
+function switchAttTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('attTodayView').style.display = tab==='today'?'':'none';
+  document.getElementById('attWeekView').style.display = tab==='week'?'':'none';
+  if(tab==='week') renderWeekView();
+}
+
+function renderAttendance() {
+  const att = getAtt();
+  const counts = {present:0,late:0,absent:0,off:0};
+  Object.values(att.today).forEach(s=>counts[s]++);
+  const colors = {present:'#639922',late:'#EF9F27',absent:'#E24B4A',off:'#888780'};
+  document.getElementById('attSummaryBar').innerHTML = Object.entries(counts).map(([s,c])=>`
+    <div class="summary-pill" style="border-left:3px solid ${colors[s]}"><strong>${c}</strong> ${s}</div>`).join('');
+  document.getElementById('attGrid').innerHTML = att.employees.map(e=>{
+    const s = att.today[e.id]||'off';
+    return `<div class="att-card att-${s}">
+      <div class="att-name">${e.name}</div>
+      <div class="att-role">${e.role}</div>
+      <div class="att-status-row">
+        ${['present','late','absent','off'].map(st=>`<button class="att-btn ${att.today[e.id]===st?'selected-'+st:''}" onclick="setAttStatus('${e.id}','${st}')">${st}</button>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setAttStatus(empId, status) {
+  state.attendance[currentLocation].today[empId] = status;
+  renderAttendance();
+}
+
+function markAllPresent() {
+  const att = getAtt();
+  att.employees.forEach(e => { att.today[e.id] = 'present'; });
+  renderAttendance();
+}
+
+function renderWeekView() {
+  const att = getAtt();
+  document.getElementById('weekHead').innerHTML = `<tr><th>Employee</th>${DAYS.map(d=>`<th>${d}</th>`).join('')}<th>Rate</th></tr>`;
+  document.getElementById('weekBody').innerHTML = att.employees.map(e=>{
+    const week = att.week[e.id]||[];
+    const present = week.filter(s=>s==='present'||s==='late').length;
+    const work = week.filter(s=>s!=='off').length;
+    const rate = work>0?Math.round(present/work*100):0;
+    const statusColors = {present:'#639922',late:'#EF9F27',absent:'#E24B4A',off:'#888780'};
+    return `<tr><td><strong>${e.name}</strong><br><small style="color:var(--color-text-tertiary)">${e.role}</small></td>
+      ${week.map(s=>`<td><span style="display:inline-block;width:28px;height:28px;border-radius:50%;background:${statusColors[s]||'#888780'};opacity:.85;font-size:10px;color:white;display:flex;align-items:center;justify-content:center">${s[0].toUpperCase()}</span></td>`).join('')}
+      <td><span class="badge ${rate>=80?'badge-ok':rate>=60?'badge-low':'badge-out'}">${rate}%</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ---- EMPLOYEES ----
+let empFilter = '';
+function renderEmployees() {
+  const emps = state.employees.flat().filter(e=>{
+    const q = empFilter.toLowerCase();
+    return e.name.toLowerCase().includes(q)||e.role.toLowerCase().includes(q)||e.location.toLowerCase().includes(q);
+  });
+  document.getElementById('employeesTable').innerHTML = emps.map(e=>`
+    <tr>
+      <td><strong>${e.name}</strong></td>
+      <td>${e.role}</td>
+      <td>${e.location}</td>
+      <td>${e.startDate}</td>
+      <td>
+        <div>${e.attPct}%</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${e.attPct}%;background:${e.attPct>=80?'#639922':e.attPct>=60?'#EF9F27':'#E24B4A'}"></div></div>
+      </td>
+      <td><button class="icon-btn del" onclick="deleteEmployee('${e.id}')"><i class="ti ti-trash"></i></button></td>
+    </tr>`).join('');
+}
+function filterEmployees(val) { empFilter = val; renderEmployees(); }
+function deleteEmployee(id) {
+  state.employees = state.employees.map(arr => arr.filter(e=>e.id!==id));
+  state.attendance = state.attendance.map((att,li) => {
+    const updated = {...att};
+    delete updated.today[id];
+    delete updated.week[id];
+    updated.employees = updated.employees.filter(e=>e.id!==id);
+    return updated;
+  });
+  renderEmployees();
+}
+
+// ---- MODALS ----
+function showModal(html) {
+  const c = document.getElementById('modalContainer');
+  c.style.pointerEvents = 'all';
+  c.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()">${html}</div>`;
+}
+function closeModal() {
+  const c = document.getElementById('modalContainer');
+  c.style.pointerEvents = 'none';
+  c.innerHTML = '';
+}
+
+function showAddItemModal() {
+  showModal(`<div class="modal">
+    <div class="modal-title"><i class="ti ti-plus" style="margin-right:6px"></i>Add Inventory Item</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Item name</label><input class="form-input" id="newItemName" placeholder="e.g. Basil"></div>
+      <div class="form-group"><label class="form-label">Category</label><select class="form-input" id="newItemCat">${CATEGORIES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Quantity</label><input class="form-input" id="newItemQty" type="number" min="0" placeholder="0"></div>
+      <div class="form-group"><label class="form-label">Unit</label><input class="form-input" id="newItemUnit" placeholder="kg, L, pcs..."></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Price per unit ($)</label><input class="form-input" id="newItemPrice" type="number" min="0" step="0.01" placeholder="0.00"></div>
+      <div class="form-group"><label class="form-label">Minimum stock</label><input class="form-input" id="newItemMin" type="number" min="0" placeholder="0"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="addItem()">Add Item</button>
+    </div>
+  </div>`);
+}
+
+function addItem() {
+  const name = document.getElementById('newItemName').value.trim();
+  if(!name) return;
+  const newItem = {
+    id: `${currentLocation}-${Date.now()}`,
+    name, cat: document.getElementById('newItemCat').value,
+    qty: parseFloat(document.getElementById('newItemQty').value)||0,
+    unit: document.getElementById('newItemUnit').value||'unit',
+    price: parseFloat(document.getElementById('newItemPrice').value)||0,
+    min: parseFloat(document.getElementById('newItemMin').value)||0,
+  };
+  state.inventory[currentLocation].push(newItem);
+  closeModal();
+  renderInventory();
+}
+
+function showAddEmployeeModal() {
+  showModal(`<div class="modal">
+    <div class="modal-title"><i class="ti ti-user-plus" style="margin-right:6px"></i>Add Employee</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Full name</label><input class="form-input" id="newEmpName" placeholder="Name"></div>
+      <div class="form-group"><label class="form-label">Role</label><select class="form-input" id="newEmpRole">${ROLES.map(r=>`<option>${r}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Location</label><select class="form-input" id="newEmpLoc">${LOCATIONS.map((l,i)=>`<option value="${i}">${l}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">Start date</label><input class="form-input" id="newEmpStart" type="date" value="${new Date().toISOString().split('T')[0]}"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="addEmployee()">Add Employee</button>
+    </div>
+  </div>`);
+  document.getElementById('newEmpLoc').value = currentLocation;
+}
+
+function addEmployee() {
+  const name = document.getElementById('newEmpName').value.trim();
+  if(!name) return;
+  const locIdx = parseInt(document.getElementById('newEmpLoc').value);
+  const id = `emp-new-${Date.now()}`;
+  const emp = {
+    id, name,
+    role: document.getElementById('newEmpRole').value,
+    location: LOCATIONS[locIdx],
+    startDate: document.getElementById('newEmpStart').value,
+    attPct: 100
+  };
+  state.employees[locIdx].push(emp);
+  state.attendance[locIdx].employees.push(emp);
+  state.attendance[locIdx].today[id] = 'present';
+  state.attendance[locIdx].week[id] = DAYS.map(()=>'present');
+  closeModal();
+  renderEmployees();
+}
+
+// Init
+document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+renderDashboard();
+</script>
